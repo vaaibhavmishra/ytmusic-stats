@@ -15,7 +15,6 @@ import {
 import { motion, type Variants } from "motion/react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import Script from "next/script";
 import { useState } from "react";
 import { DonationModal } from "@/components/DonationModal";
 import { Button } from "@/components/ui/button";
@@ -35,10 +34,11 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 
+// Initial states deliberately avoid `opacity: 0`: these values are rendered
+// into the server HTML, and hidden text there hurts how crawlers see the page.
 const containerVariants: Variants = {
-  hidden: { opacity: 0 },
+  hidden: {},
   visible: {
-    opacity: 1,
     transition: {
       delayChildren: 0.3,
       staggerChildren: 0.2,
@@ -47,10 +47,9 @@ const containerVariants: Variants = {
 };
 
 const itemVariants: Variants = {
-  hidden: { y: 20, opacity: 0 },
+  hidden: { y: 20 },
   visible: {
     y: 0,
-    opacity: 1,
     transition: {
       duration: 0.6,
     },
@@ -58,9 +57,8 @@ const itemVariants: Variants = {
 };
 
 const heroVariants: Variants = {
-  hidden: { opacity: 0, scale: 0.95 },
+  hidden: { scale: 0.95 },
   visible: {
-    opacity: 1,
     scale: 1,
     transition: {
       duration: 0.8,
@@ -68,59 +66,50 @@ const heroVariants: Variants = {
   },
 };
 
+const faqs = [
+  {
+    question: "How do I see my YouTube Music listening history and stats?",
+    answer:
+      "You can see your YouTube Music stats by exporting your data from Google Takeout (takeout.google.com), selecting 'YouTube and YouTube Music', then uploading the watch-history.json file to YTMusic Stats. You'll get detailed analytics including top artists, most played songs, listening time, and patterns.",
+  },
+  {
+    question: "Is there a YouTube Music Wrapped like Spotify Wrapped?",
+    answer:
+      "While YouTube Music has its own Recap feature, YTMusic Stats provides a more detailed and always-available Wrapped experience. Unlike YouTube's annual Recap, you can generate your music wrapped anytime with comprehensive stats, top artists, listening patterns, and shareable insights.",
+  },
+  {
+    question: "How do I download my YouTube Music data from Google Takeout?",
+    answer:
+      "Go to takeout.google.com, sign in with your Google account, click 'Deselect all', then select only 'YouTube and YouTube Music'. Choose JSON format, click 'Create export', and wait for the download link. Extract the zip file and find the watch-history.json file to upload to YTMusic Stats.",
+  },
+  {
+    question: "Is YTMusic Stats free and safe to use?",
+    answer:
+      "Yes, YTMusic Stats is completely free and open source. Your data is processed securely and we don't sell or share your information. The entire source code is available on GitHub for transparency. No tracking, no ads, and your privacy is our priority.",
+  },
+  {
+    question: "What insights can I get from my YouTube Music history?",
+    answer:
+      "YTMusic Stats provides comprehensive insights including: total listening time, number of unique songs and artists, your top 10 most played artists and songs, listening patterns by time of day and day of week, song age analysis, average song length, music variety percentage, and a personalized Music Wrapped experience.",
+  },
+];
+
+const faqJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: faqs.map((faq) => ({
+    "@type": "Question",
+    name: faq.question,
+    acceptedAnswer: { "@type": "Answer", text: faq.answer },
+  })),
+};
+
 export function HomeContent() {
   const [isDonationOpen, setIsDonationOpen] = useState(false);
-  const faqJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    mainEntity: [
-      {
-        "@type": "Question",
-        name: "How do I see my YouTube Music listening history and stats?",
-        acceptedAnswer: {
-          "@type": "Answer",
-          text: "You can see your YouTube Music stats by exporting your data from Google Takeout (takeout.google.com), selecting 'YouTube and YouTube Music', then uploading the watch-history.json file to YTMusic Stats. You'll get detailed analytics including top artists, most played songs, listening time, and patterns.",
-        },
-      },
-      {
-        "@type": "Question",
-        name: "Is there a YouTube Music Wrapped like Spotify Wrapped?",
-        acceptedAnswer: {
-          "@type": "Answer",
-          text: "While YouTube Music has its own Recap feature, YTMusic Stats provides a more detailed and always-available Wrapped experience. Unlike YouTube's annual Recap, you can generate your music wrapped anytime with comprehensive stats, top artists, listening patterns, and shareable insights.",
-        },
-      },
-      {
-        "@type": "Question",
-        name: "How do I download my YouTube Music data from Google Takeout?",
-        acceptedAnswer: {
-          "@type": "Answer",
-          text: "Go to takeout.google.com, sign in with your Google account, click 'Deselect all', then select only 'YouTube and YouTube Music'. Choose JSON format, click 'Create export', and wait for the download link. Extract the zip file and find the watch-history.json file to upload to YTMusic Stats.",
-        },
-      },
-      {
-        "@type": "Question",
-        name: "Is YTMusic Stats free and safe to use?",
-        acceptedAnswer: {
-          "@type": "Answer",
-          text: "Yes, YTMusic Stats is completely free and open source. Your data is processed securely and we don't sell or share your information. The entire source code is available on GitHub for transparency. No tracking, no ads, and your privacy is our priority.",
-        },
-      },
-      {
-        "@type": "Question",
-        name: "What insights can I get from my YouTube Music history?",
-        acceptedAnswer: {
-          "@type": "Answer",
-          text: "YTMusic Stats provides comprehensive insights including: total listening time, number of unique songs and artists, your top 10 most played artists and songs, listening patterns by time of day and day of week, song age analysis, average song length, music variety percentage, and a personalized Music Wrapped experience.",
-        },
-      },
-    ],
-  };
 
   return (
     <motion.div initial="hidden" animate="visible" variants={containerVariants}>
-      <Script
-        id="faq-schema"
+      <script
         type="application/ld+json"
         // biome-ignore lint/security/noDangerouslySetInnerHtml: officially recommended
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
@@ -604,6 +593,44 @@ export function HomeContent() {
               </Button>
             </div>
           </motion.div>
+        </div>
+      </motion.section>
+
+      {/* FAQ Section - visible copy of the FAQPage structured data */}
+      <motion.section
+        id="faq"
+        className="container mx-auto px-4 py-16"
+        variants={containerVariants}
+        initial="hidden"
+        whileInView="visible"
+        viewport={{ once: true, margin: "-100px" }}
+      >
+        <div className="max-w-3xl mx-auto">
+          <motion.div className="text-center mb-12" variants={itemVariants}>
+            <h2 className="text-3xl font-bold mb-4">
+              Frequently Asked Questions
+            </h2>
+            <p className="text-muted-foreground">
+              Everything you need to know about your YouTube Music stats.
+            </p>
+          </motion.div>
+          <div className="space-y-4">
+            {faqs.map((faq) => (
+              <motion.details
+                key={faq.question}
+                className="group rounded-lg border bg-card p-6"
+                variants={itemVariants}
+              >
+                <summary className="cursor-pointer list-none font-semibold flex items-center justify-between gap-4">
+                  <h3 className="text-lg">{faq.question}</h3>
+                  <span className="text-muted-foreground transition-transform group-open:rotate-45">
+                    +
+                  </span>
+                </summary>
+                <p className="mt-4 text-muted-foreground">{faq.answer}</p>
+              </motion.details>
+            ))}
+          </div>
         </div>
       </motion.section>
 
