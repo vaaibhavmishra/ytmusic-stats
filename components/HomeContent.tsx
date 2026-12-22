@@ -116,7 +116,7 @@ export function HomeContent() {
       />
       {/* Hero Section */}
       <motion.div
-        className="h-screen w-screen relative"
+        className="h-screen max-h-[60rem] w-full relative"
         variants={heroVariants}
       >
         <div className="absolute inset-0 z-10">
@@ -132,7 +132,7 @@ export function HomeContent() {
           />
         </div>
         <motion.section
-          className="relative z-20 px-4 py-16 text-center h-screen w-screen flex flex-col justify-center"
+          className="relative z-20 px-4 py-16 text-center h-full w-full flex flex-col justify-center"
           variants={itemVariants}
         >
           <div className="max-w-3xl mx-auto space-y-6">
