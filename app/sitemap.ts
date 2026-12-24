@@ -6,7 +6,7 @@ const siteUrl =
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
     {
-      url: `${siteUrl}/`,
+      url: new URL("/", siteUrl).href,
       lastModified: new Date(),
       changeFrequency: "weekly",
       priority: 1,

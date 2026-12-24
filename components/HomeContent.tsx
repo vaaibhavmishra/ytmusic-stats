@@ -85,7 +85,7 @@ const faqs = [
   {
     question: "Is YTMusic Stats free and safe to use?",
     answer:
-      "Yes, YTMusic Stats is completely free and open source. Your data is processed securely and we don't sell or share your information. The entire source code is available on GitHub for transparency. No tracking, no ads, and your privacy is our priority.",
+      "Yes, YTMusic Stats is completely free and open source. Your data is processed securely and we don't sell or share your information. The entire source code is available on GitHub for transparency. No ads, no data selling, and only basic usage analytics.",
   },
   {
     question: "What insights can I get from my YouTube Music history?",
@@ -542,8 +542,9 @@ export function HomeContent() {
                     Your Data, Your Control
                   </h3>
                   <p className="text-sm text-muted-foreground">
-                    No tracking, no ads, no data selling. As an indie project,
-                    your privacy is the priority, not profit from your data.
+                    No ads, no data selling, only basic usage analytics. As an
+                    indie project, your privacy is the priority, not profit from
+                    your data.
                   </p>
                 </CardContent>
               </Card>
